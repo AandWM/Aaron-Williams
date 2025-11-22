@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aaron OSHA Practice</title>
+<style>
+  body { font-family: Arial, sans-serif; margin:0; background-color:#1e1e1e; color:#ddd; }
+  header { background:#2d2d2d; padding:1rem; text-align:center; font-size:1.5rem; font-weight:bold; }
+  .tabs { display:flex; border-bottom:1px solid #444; }
+  .tab { flex:1; padding:0.75rem; text-align:center; cursor:pointer; background:#2d2d2d; color:#aaa; transition:0.3s; }
+  .tab.active { background:#121212; color:#0f0; font-weight:bold; border-bottom:2px solid #0f0; }
+  .tabcontent { display:none; padding:1rem; max-width:900px; margin:auto; }
+  .question { margin-bottom:1rem; padding:1rem; border-radius:8px; border:1px solid #444; background:#2b2b2b; }
+  .question h4 { margin:0 0 0.5rem 0; }
+  .options { display:grid; grid-template-columns:1fr; gap:0.5rem; }
+  .option { padding:0.5rem 1rem; border-radius:6px; border:1px solid #555; cursor:pointer; transition:0.2s; background:#2b2b2b; }
+  .option:hover { background:#333; }
+  .correct { background:#0a0 !important; color:#fff; border-color:#0f0; }
+  .wrong { background:#800 !important; color:#fff; border-color:#f00; }
+  .score-card { padding:1rem; border:1px solid #444; margin-bottom:0.5rem; border-radius:6px; background:#2b2b2b; display:flex; justify-content:space-between; }
+  .btn { padding:0.5rem 1rem; border:none; border-radius:6px; cursor:pointer; margin:0.25rem; font-weight:bold; }
+  .btn-primary { background:#0f0; color:#121; }
+  .btn-secondary { background:#444; color:#ddd; }
+  .btn:hover { opacity:0.9; }
+  .scroll { max-height:70vh; overflow-y:auto; padding-right:0.5rem; }
+</style>
+</head>
+<body>
+
+<header>Aaron OSHA Practice</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="openTab('study')">Study</div>
+  <div class="tab" onclick="openTab('practice')">Practice</div>
+  <div class="tab" onclick="openTab('scores')">Scores</div>
+</div>
+
+<div id="study" class="tabcontent" style="display:block;">
+  <h2>Study Tab — All Questions</h2>
+  <div class="scroll" id="studyQuestions"></div>
+</div>
+
+<div id="practice" class="tabcontent">
+  <h2>Practice Tab — Multiple Choice</h2>
+  <div id="practiceQuiz"></div>
+</div>
+
+<div id="scores" class="tabcontent">
+  <h2>Saved Scores</h2>
+  <p>Average Score: <span id="averageScore">0%</span></p>
+  <div id="scoreHistory"></div>
+</div>
+
+<script>
+// ---------- QUESTION BANK (120 items) ----------
+const QUESTIONS = [
+  { id:1, question:"What does PPE stand for?", options:["Personal Protective Equipment","Public Protection Emergency","Primary Protection Essentials","Personal Prevention Evaluation"], correct:"Personal Protective Equipment" },
+  { id:2, question:"Which agency enforces OSH in Trinidad & Tobago?", options:["OSH Authority (OSHA)","Ministry of Health","TTPS","Fire Service"], correct:"OSH Authority (OSHA)" },
+  { id:3, question:"Who is primarily responsible for workplace safety?", options:["Employer","Employee","Visitor","Contractor"], correct:"Employer" },
+  { id:4, question:"What is a hazard?", options:["Anything with potential to cause harm","Only heavy machines","A type of PPE","A safety officer"], correct:"Anything with potential to cause harm" },
+  { id:5, question:"What does SDS stand for?", options:["Safety Data Sheet","Standard Duty Statement","Safety Deployment Schedule","System Data Summary"], correct:"Safety Data Sheet" },
+  { id:6, question:"Which colour usually shows prohibition?", options:["Red","Green","Blue","Yellow"], correct:"Red" },
+  { id:7, question:"What should you do first if you notice an imminent danger?", options:["Report to supervisor immediately","Ignore it","Wait for someone else","Continue working"], correct:"Report to supervisor immediately" },
+  { id:8, question:"What is the best method in the hierarchy of control?", options:["Elimination","PPE","Training","Administrative control"], correct:"Elimination" },
+  { id:9, question:"Under the OSH Act, when can an employee refuse to work?", options:["When they believe the work poses imminent and serious danger","When they are tired","When they're late","Only with union approval"], correct:"When they believe the work poses imminent and serious danger" },
+  { id:10, question:"What does 'lockout/tagout' prevent?", options:["Accidental machine start-up","Noise pollution","Chemical spills","Fire"], correct:"Accidental machine start-up" },
+  { id: 11, question: "Who must keep training records?", options: ["Employer", "Employee", "OSHA only", "Contractor"], correct: "Employer" },
+  { id: 12, question: "Which control reduces exposure time?", options: ["Administrative control", "Elimination", "Engineering control", "PPE"], correct: "Administrative control" },
+  { id: 13, question: "What is ergonomics?", options: ["Fitting the job to the worker", "A type of PPE", "A chemical test", "A training course"], correct: "Fitting the job to the worker" },
+  { id: 14, question: "Which device measures noise?", options: ["Sound level meter", "Thermometer", "Manometer", "Hygrometer"], correct: "Sound level meter" },
+  { id: 15, question: "Which class of extinguisher for electrical fires?", options: ["Class C", "Class A", "Class B", "Class D"], correct: "Class C" },
+  { id: 16, question: "What colour are mandatory action signs?", options: ["Blue", "Red", "Green", "Yellow"], correct: "Blue" },
+  { id: 17, question: "What should be consulted to safely handle chemicals?", options: ["SDS (Safety Data Sheet)", "Company Facebook", "Pay slips", "Manual handling poster"], correct: "SDS (Safety Data Sheet)" },
+  { id: 18, question: "What is a near miss?", options: ["An event that could have caused injury but didn't", "A minor injury", "A scheduled inspection", "A test drill"], correct: "An event that could have caused injury but didn't" },
+  { id: 19, question: "Which section covers employer duties?", options: ["Section 6", "Section 10", "Section 15", "Section 20"], correct: "Section 6" },
+  { id: 20, question: "What is the recommended action in a fire alarm?", options: ["Evacuate immediately via nearest safe exit", "Continue working", "Look for personal items", "Call a friend"], correct: "Evacuate immediately via nearest safe exit" },
+  { id: 21, question: "What PPE is used in dusty environments?", options: ["Respirator", "Ear plugs", "Safety harness", "Face shield"], correct: "Respirator" },
+  { id: 22, question: "What is the purpose of a risk assessment?", options: ["Identify hazards and evaluate risks", "Determine pay scales", "Plan breaks", "Design uniforms"], correct: "Identify hazards and evaluate risks" },
+  { id: 23, question: "Who investigates workplace accidents?", options: ["Employer + Safety Rep/Committee", "Only OSHA inspectors", "Security guard", "Public prosecutor"], correct: "Employer + Safety Rep/Committee" },
+  { id: 24, question: "What is PPE's role in hierarchy of controls?", options: ["Last line of defense", "Most effective control", "Elimination technique", "Administrative policy"], correct: "Last line of defense" },
+  { id: 25, question: "What is the minimum size for a safety committee to be mandatory?", options: ["25 employees", "5 employees", "10 employees", "50 employees"], correct: "25 employees" },
+{ id:26, question:"Which sign colour indicates safe condition?", options:["Green","Red","Blue","Yellow"], correct:"Green"},
+{ id:27, question:"What should be done when a piece of equipment is faulty?", options:["Tag out and report","Keep using it","Hide the fault","Fix it without training"], correct:"Tag out and report"},
+{ id:28, question:"What does WHMIS-like systems provide?", options:["Hazard communication for chemicals","Sound insulation","Payroll processing","Scheduling"], correct:"Hazard communication for chemicals"},
+{ id:29, question:"Why conduct workplace inspections?", options:["Identify hazards before harm occurs","For decoration","To delay work","To increase workload"], correct:"Identify hazards before harm occurs"},
+{ id:30, question:"What is an incident report used for?", options:["Record details of accident/near miss","Company profits","Holiday planning","Staff roster"], correct:"Record details of accident/near miss"},
+{ id:31, question:"What is a common cause of slips?", options:["Wet floors","Noise","Heavy lifting","Temperature"], correct:"Wet floors"},
+{ id:32, question:"When should PPE be inspected?", options:["Before each use","Once a year","Only after an accident","Never"], correct:"Before each use"},
+{ id:33, question:"What is the most reliable source for legal details on OSH?", options:["The OSH Act and official OSHA documentation","Rumors","Social media","General chat"], correct:"The OSH Act and official OSHA documentation"},
+{ id:34, question:"Which control physically isolates a hazard?", options:["Engineering control","Administrative control","PPE","Training"], correct:"Engineering control"},
+{ id:35, question:"What should be on emergency exits?", options:["Clear signage and unobstructed access","Locked doors","Decorations","Storage boxes"], correct:"Clear signage and unobstructed access"},
+{ id:36, question:"What does 'competent person' mean?", options:["Person with knowledge, training, and experience to perform task safely","Any worker","Only managers","Outsiders"], correct:"Person with knowledge, training, and experience to perform task safely"},
+{ id:37, question:"Which factor increases manual handling injury risk?", options:["Awkward posture","Good lighting","Short tasks","Light loads"], correct:"Awkward posture"},
+{ id:38, question:"How should chemicals be stored?", options:["As per SDS and separated by incompatibility","On the floor","By colour only","Anywhere"], correct:"As per SDS and separated by incompatibility"},
+{ id:39, question:"What is a permit-to-work system used for?", options:["Control high-risk work (hot work, confined space)","General breaks","Payroll","Staff meetings"], correct:"Control high-risk work (hot work, confined space)"},
+{ id:40, question:"What is the first aid requirement for workplaces?", options:["Appropriate first aid facilities and trained personnel as per risk","None","Only for large companies","Only if requested"], correct:"Appropriate first aid facilities and trained personnel as per risk"},
+{ id:41, question:"What should risk control measures be based on?", options:["The findings of a risk assessment","Aesthetics","Guesswork","Tradition"], correct:"The findings of a risk assessment"},
+{ id:42, question:"Which action demonstrates active safety leadership?", options:["Walking the workplace and engaging with staff about hazards","Ignoring reports","Punishing whistleblowers","Attending only paperwork"], correct:"Walking the workplace and engaging with staff about hazards"},
+{ id:43, question:"What is required after an accident occurs?", options:["Investigation, reporting and corrective action","Ignore it","Only inform customers","Post on social media"], correct:"Investigation, reporting and corrective action"},
+{ id:44, question:"Which is an example of an engineering control?", options:["Guarding a machine","Providing training","Issuing PPE","Rotating staff"], correct:"Guarding a machine"},
+{ id:45, question:"What should be provided to new employees?", options:["Induction and safety training","Only uniform","Holiday schedule","Pay slip"], correct:"Induction and safety training"},
+{ id:46, question:"Which is a behavioural safety measure?", options:["Toolbox talks and coaching","Machine guarding","Substitution","Design changes"], correct:"Toolbox talks and coaching"},
+{ id:47, question:"What is the purpose of line management in OSH?", options:["To implement and maintain controls at operational level","Only to do paperwork","To avoid responsibility","To reduce wages"], correct:"To implement and maintain controls at operational level"},
+{ id:48, question:"What must be done with a defective electrical cord?", options:["Remove from service and tag out until repaired","Use carefully","Tape it","Ignore it"], correct:"Remove from service and tag out until repaired"},
+{ id:49, question:"What factor is most important for confined space entry?", options:["Atmospheric testing and permit-to-work","Decoration","Noise level only","Lighting only"], correct:"Atmospheric testing and permit-to-work"},
+{ id:50, question:"What is the role of OSH inspectors?", options:["Enforce compliance and give guidance","Manage payroll","Deliver mail","Provide cleaning"], correct:"Enforce compliance and give guidance"},
+{ id:51, question:"How often should a fire extinguisher be inspected (visual)?", options:["Monthly visual checks recommended","Every 10 years","Never","Only when used"], correct:"Monthly visual checks recommended"},
+{ id:52, question:"Which is an administrative control?", options:["Job rotation","Machine guarding","Guard rails","Elimination"], correct:"Job rotation"},
+{ id:53, question:"What does incident severity consider?", options:["Extent of injury, downtime and potential consequences","Only number of people present","Colour of uniform","Weather"], correct:"Extent of injury, downtime and potential consequences"},
+{ id:54, question:"Which PPE protects against falls from height?", options:["Safety harness with lanyard","Ear plugs","Respirator","Gloves"], correct:"Safety harness with lanyard"},
+{ id:55, question:"What is substitution in hierarchy of control?", options:["Replace hazardous material/process with safer alternative","Train workers","Use PPE","Do nothing"], correct:"Replace hazardous material/process with safer alternative"},
+{ id:56, question:"Who should be consulted when assessing risk?", options:["Workers performing the tasks","Only managers","Only contractors","Only external consultants"], correct:"Workers performing the tasks"},
+{ id:57, question:"What is the purpose of a toolbox talk?", options:["Short focused safety discussion on specific hazards","To assign shifts","To discuss pay","To hold social events"], correct:"Short focused safety discussion on specific hazards"},
+{ id:58, question:"Which of these is a biological hazard?", options:["Bacteria/viruses","Noise","Slippery floor","Vibration"], correct:"Bacteria/viruses"},
+{ id:59, question:"What is the correct order in the rescue chain (simple)?", options:["Detect — Alert — Rescue — Recover","Rescue — Alert — Detect — Recover","Recover — Rescue — Detect — Alert","Alert — Detect — Recover — Rescue"], correct:"Detect — Alert — Rescue — Recover"},
+{ id:60, question:"What action improves safety culture?", options:["Open communication and reporting without blame","Punishing whistleblowers","Hiding incidents","Avoiding training"], correct:"Open communication and reporting without blame"},
+
+// Add next 60 questions (61–120)
+{ id:61, question:"When should lockout/tagout procedures be used?", options:["Before maintenance","During lunch","After shift","Only in emergencies"], correct:"Before maintenance"},
+{ id:62, question:"Which is the first step in risk assessment?", options:["Identify hazards","Eliminate hazards","Control hazards","Monitor hazards"], correct:"Identify hazards"},
+{ id:63, question:"What does 'hierarchy of controls' prioritize?", options:["Most effective controls first","Least effective controls","Cost","Popularity"], correct:"Most effective controls first"},
+{ id:64, question:"What PPE protects hearing?", options:["Ear plugs or earmuffs","Gloves","Boots","Helmet"], correct:"Ear plugs or earmuffs"},
+{ id:65, question:"Who is responsible for reporting unsafe conditions?", options:["Everyone","Only managers","Visitors","Contractors"], correct:"Everyone"},
+{ id:66, question:"What is the purpose of a fire risk assessment?", options:["Identify fire hazards","Check payroll","Plan holidays","Decorate"], correct:"Identify fire hazards"},
+{ id:67, question:"Which colour indicates caution?", options:["Yellow","Red","Green","Blue"], correct:"Yellow"},
+{ id:68, question:"What is an unsafe act?", options:["Action that can cause injury","Safe practice","Training","Inspection"], correct:"Action that can cause injury"},
+{ id:69, question:"How often should safety drills occur?", options:["Regularly as per plan","Never","Only after accidents","Monthly payroll"], correct:"Regularly as per plan"},
+{ id:70, question:"What should be done if chemical spills?", options:["Follow SDS instructions","Ignore it","Wash hands only","Take a break"], correct:"Follow SDS instructions"},
+{ id:71, question:"Which type of fire extinguisher is used on flammable liquids?", options:["Class B","Class A","Class C","Class D"], correct:"Class B"},
+{ id:72, question:"What is ergonomics goal?", options:["Fit job to worker","Decorate workplace","Reduce breaks","Increase workload"], correct:"Fit job to worker"},
+{ id:73, question:"What is an MSDS?", options:["Material Safety Data Sheet","Manual Safety Drill Sheet","Main Safety Department System","Management Safety Document"], correct:"Material Safety Data Sheet"},
+{ id:74, question:"When should PPE be replaced?", options:["If damaged or worn","Never","Every 10 years","Only after accidents"], correct:"If damaged or worn"},
+{ id:75, question:"What is the purpose of emergency lighting?", options:["Guide evacuation","Provide ambiance","Decorate","Monitor attendance"], correct:"Guide evacuation"},
+{ id:76, question:"What is a chemical hazard?", options:["Substance that can cause harm","Noise","Wet floor","Heavy lifting"], correct:"Substance that can cause harm"},
+{ id:77, question:"What is the safe lifting technique?", options:["Keep back straight, bend knees","Twist back","Lift fast","Pull only"], correct:"Keep back straight, bend knees"},
+{ id:78, question:"What is the main purpose of PPE?", options:["Protect worker from hazards","Increase productivity","Decorate","Monitor performance"], correct:"Protect worker from hazards"},
+{ id:79, question:"Who enforces OSH regulations?", options:["OSHA Authority","Ministry of Education","TTPS","Fire Service"], correct:"OSHA Authority"},
+{ id:80, question:"What is the first action in an emergency?", options:["Alert and evacuate","Take photos","Call friends","Continue work"], correct:"Alert and evacuate"},
+{ id:81, question:"Which PPE protects eyes from chemicals?", options:["Safety goggles","Ear plugs","Gloves","Boots"], correct:"Safety goggles"},
+{ id:82, question:"What is the main purpose of a safety committee?", options:["Promote workplace safety","Plan holidays","Manage payroll","Decorate"], correct:"Promote workplace safety"},
+{ id:83, question:"Which type of hazard is physical?", options:["Noise, vibration, temperature","Bacteria","Stress","Chemical"], correct:"Noise, vibration, temperature"},
+{ id:84, question:"How should emergency exits be kept?", options:["Clear and unobstructed","Locked","Blocked","Decorated"], correct:"Clear and unobstructed"},
+{ id:85, question:"Who can perform a workplace inspection?", options:["Competent trained personnel","Any visitor","Only the boss","Contractor"], correct:"Competent trained personnel"},
+{ id:86, question:"What is the purpose of signage in OSH?", options:["Communicate hazards","Decorate","Assign tasks","Monitor attendance"], correct:"Communicate hazards"},
+{ id:87, question:"Which is an example of administrative control?", options:["Job rotation","Machine guarding","Guard rails","Elimination"], correct:"Job rotation"},
+{ id:88, question:"What is the purpose of a near-miss report?", options:["Prevent future accidents","Record holiday","Assign shifts","Decorate"], correct:"Prevent future accidents"},
+{ id:89, question:"What is the main responsibility of the employer?", options:["Provide safe work environment","Make coffee","Decorate office","Assign random tasks"], correct:"Provide safe work environment"},
+{ id:90, question:"What does SDS provide?", options:["Chemical hazard information","Payroll info","Holiday schedules","Decorating tips"], correct:"Chemical hazard information"},
+{ id:91, question:"Which PPE protects against head injury?", options:["Hard hat","Ear plugs","Gloves","Boots"], correct:"Hard hat"},
+{ id:92, question:"What is required in confined space entry?", options:["Permit-to-work and monitoring","Coffee break","Decoration","Random shift"], correct:"Permit-to-work and monitoring"},
+{ id:93, question:"How are fire drills useful?", options:["Prepare employees for emergencies","Reduce workload","Decorate","Assign shifts"], correct:"Prepare employees for emergencies"},
+{ id:94, question:"Which factor is ergonomic?", options:["Proper workstation setup","Decor","Noise","Shift patterns"], correct:"Proper workstation setup"},
+{ id:95, question:"What is the first step if an accident occurs?", options:["Secure scene and provide first aid","Take a photo","Ignore it","Decorate"], correct:"Secure scene and provide first aid"},
+{ id:96, question:"How should chemicals be labelled?", options:["According to hazard","Randomly","Decoratively","Not at all"], correct:"According to hazard"},
+{ id:97, question:"Which is a biological hazard?", options:["Bacteria/viruses","Noise","Wet floor","Vibration"], correct:"Bacteria/viruses"},
+{ id:98, question:"What should be done before using machinery?", options:["Inspect and verify safety","Ignore instructions","Decorate","Take a break"], correct:"Inspect and verify safety"},
+{ id:99, question:"What is the purpose of PPE training?", options:["Ensure correct use","Decorate","Monitor payroll","Assign shifts"], correct:"Ensure correct use"},
+{ id:100, question:"Which control removes the hazard completely?", options:["Elimination","PPE","Administrative","Training"], correct:"Elimination"},
+{ id:101, question:"What is the correct order of hierarchy of controls?", options:["Elimination → Substitution → Engineering → Administrative → PPE","PPE → Engineering → Administrative → Elimination","Administrative → PPE → Elimination → Substitution","Training → PPE → Elimination → Substitution"], correct:"Elimination → Substitution → Engineering → Administrative → PPE"},
+{ id:102, question:"Which type of fire extinguisher is used on electrical fires?", options:["Class C","Class A","Class B","Class D"], correct:"Class C"},
+{ id:103, question:"Who must keep training records?", options:["Employer","Employee","OSHA only","Contractor"], correct:"Employer"},
+{ id:104, question:"Which hazard is chemical?", options:["Acids, solvents","Noise","Heavy lifting","Stress"], correct:"Acids, solvents"},
+{ id:105, question:"Which action is correct during fire alarm?", options:["Evacuate immediately","Continue work","Decorate","Take break"], correct:"Evacuate immediately"},
+{ id:106, question:"How should PPE be stored?", options:["Clean, dry, away from sunlight","Randomly","Decorative","Shared"], correct:"Clean, dry, away from sunlight"},
+{ id:107, question:"What is the purpose of workplace inspections?", options:["Identify hazards","Decorate","Assign shifts","Monitor attendance"], correct:"Identify hazards"},
+{ id:108, question:"Which PPE protects respiratory system?", options:["Respirator","Gloves","Boots","Helmet"], correct:"Respirator"},
+{ id:109, question:"What is the role of safety officer?", options:["Monitor compliance and advise","Decorate","Assign tasks","Manage payroll"], correct:"Monitor compliance and advise"},
+{ id:110, question:"Which color indicates mandatory action?", options:["Blue","Red","Green","Yellow"], correct:"Blue"},
+{ id:111, question:"What is a hot work permit used for?", options:["Control welding or cutting hazards","Payroll","Decoration","Assign shifts"], correct:"Control welding or cutting hazards"},
+{ id:112, question:"What should be included in emergency plan?", options:["Evacuation procedures and contacts","Decor","Payroll","Assignment list"], correct:"Evacuation procedures and contacts"},
+{ id:113, question:"Which is an example of substitution?", options:["Replace hazardous chemical with safer alternative","Use PPE","Training","Administrative"], correct:"Replace hazardous chemical with safer alternative"},
+{ id:114, question:"What is a common cause of workplace accidents?", options:["Slips, trips, falls","Decoration","Noise","Pay"], correct:"Slips, trips, falls"},
+{ id:115, question:"Which control physically isolates workers from hazard?", options:["Guarding","Administrative","PPE","Training"], correct:"Guarding"},
+{ id:116, question:"What should be done with damaged PPE?", options:["Replace immediately","Continue using","Store for later","Decorate"], correct:"Replace immediately"},
+{ id:117, question:"Who can enter confined space?", options:["Trained, competent personnel with permit","Any employee","Visitor","Contractor"], correct:"Trained, competent personnel with permit"},
+{ id:118, question:"What is the role of OSH committee?", options:["Advise on safety measures","Assign shifts","Decorate","Monitor payroll"], correct:"Advise on safety measures"},
+{ id:119, question:"Which is an ergonomic practice?", options:["Adjust chair height and monitor","Ignore posture","Decorate","Work faster"], correct:"Adjust chair height and monitor"},
+{ id:120, question:"What is the most important factor in safety culture?", options:["Open communication and reporting","Punishing mistakes","Ignore reports","Decorate"], correct:"Open communication and reporting"}
+];
+
+// ---------- UTILS ----------
+function shuffle(arr){return arr.sort(()=>Math.random()-0.5);}
+function openTab(tabName){
+  document.querySelectorAll('.tabcontent').forEach(tc=>tc.style.display='none');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(tabName).style.display='block';
+  document.querySelector(`.tab[onclick="openTab('${tabName}')"]`).classList.add('active');
+}
+
+// ---------- STUDY TAB ----------
+const studyDiv=document.getElementById('studyQuestions');
+QUESTIONS.forEach((q)=>{
+  const div=document.createElement('div');
+  div.className='question';
+  div.innerHTML=`<h4>${q.id}. ${q.question}</h4>`+q.options.map((opt,i)=>
+    `<div class="option ${opt===q.correct?'correct':''}">${i+1}. ${opt}</div>`).join('');
+  studyDiv.appendChild(div);
+});
+
+// ---------- PRACTICE TAB ----------
+let practiceQuestions=[], currentIndex=0, selectedOption=null, answers=[];
+function startPractice(){
+  practiceQuestions=shuffle([...QUESTIONS]).slice(0,60);
+  currentIndex=0; answers=[]; renderQuestion();
+}
+function renderQuestion(){
+  const q=practiceQuestions[currentIndex];
+  const quizDiv=document.getElementById('practiceQuiz');
+  quizDiv.innerHTML=`<div class="question"><h4>Q${currentIndex+1}. ${q.question}</h4>
+    ${shuffle(q.options).map((opt,i)=>
+      `<div class="option" onclick="selectOption('${opt}')">${i+1}. ${opt}</div>`).join('')}
+    <div style="margin-top:10px;">
+      <button class="btn btn-secondary" onclick="skipQuestion()">Skip</button>
+      <button class="btn btn-primary" onclick="nextQuestion()">Next</button>
+    </div>
+  </div>`;
+}
+function selectOption(opt){selectedOption=opt; const els=document.querySelectorAll('#practiceQuiz .option'); els.forEach(e=>{e.style.border='1px solid #555'; if(e.textContent.includes(opt)) e.style.border='2px solid #0f0';});}
+function nextQuestion(){
+  const q=practiceQuestions[currentIndex];
+  answers.push({qid:q.id, selected:selectedOption, correct:q.correct, correctBool:selectedOption===q.correct});
+  selectedOption=null;
+  currentIndex++;
+  if(currentIndex>=practiceQuestions.length){
+    saveScore();
+    alert('Quiz completed! Check Scores tab.');
+    startPractice();
+  }else renderQuestion();
+}
+function skipQuestion(){
+  const q=practiceQuestions[currentIndex];
+  answers.push({qid:q.id, selected:null, correct:q.correct, correctBool:false});
+  selectedOption=null;
+  currentIndex++;
+  if(currentIndex>=practiceQuestions.length){
+    saveScore();
+    alert('Quiz completed! Check Scores tab.');
+    startPractice();
+  }else renderQuestion();
+}
+
+// ---------- SCORE TAB ----------
+function saveScore(){
+  const totalCorrect=answers.filter(a=>a.correctBool).length;
+  const newEntry={date:new Date().toISOString(), score:totalCorrect, outOf:practiceQuestions.length};
+  let hist=JSON.parse(localStorage.getItem('osha_scores')||'[]');
+  hist.unshift(newEntry);
+  if(hist.length>50) hist=hist.slice(0,50);
+  localStorage.setItem('osha_scores', JSON.stringify(hist));
+  renderScores();
+}
+function renderScores(){
+  const hist=JSON.parse(localStorage.getItem('osha_scores')||'[]');
+  const container=document.getElementById('scoreHistory');
+  container.innerHTML='';
+  let avg=0;
+  if(hist.length>0) avg=Math.round(hist.reduce((s,h)=>s+h.score,0)/hist.length/practiceQuestions.length*100);
+  document.getElementById('averageScore').textContent=avg+'%';
+  hist.forEach(h=>{
+    const div=document.createElement('div');
+    div.className='score-card';
+    div.textContent=`${new Date(h.date).toLocaleString()}`;
+    const score=document.createElement('div');
+    score.textContent=`${h.score} / ${h.outOf}`;
+    div.appendChild(score);
+    container.appendChild(div);
+  });
+}
+
+// ---------- INIT ----------
+startPractice();
+renderScores();
+</script>
+
+</body>
+</html>
